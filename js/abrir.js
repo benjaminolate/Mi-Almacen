@@ -15,11 +15,14 @@ async function localServer(){
 const invite = (() => { const q = new URLSearchParams(location.search); return q.get("unirse") ? { tienda:q.get("unirse"), servidor:q.get("servidor") || "" } : null; })();
 // Invitación de una persona: ?invitacion=<código de un solo uso>. El servidor es el que sirvió la página.
 const invitacion = new URLSearchParams(location.search).get("invitacion") || "";
-const clearInvite = () => { if (invite || invitacion) history.replaceState(null, "", location.pathname); };
+// Link de prueba: ?demo abre directo la tienda de ejemplo, sin pasar por "Crea tu tienda"
+const pideDemo = new URLSearchParams(location.search).has("demo");
+const clearInvite = () => { if (invite || invitacion || pideDemo) history.replaceState(null, "", location.pathname); };
+const abrirDemo = async () => { meta.servidor = ""; await createStore("Almacén de ejemplo", "", "ejemplo"); ui.view = "inicio"; await openStore(); };
 
 async function openStore(){
   await loadLocal();
-  if (!meta.tienda) return showSetup();
+  if (!meta.tienda) return pideDemo && !invite && !invitacion ? abrirDemo() : showSetup();
   resVistas = null; avisarReservas();
   if ((invite && invite.tienda !== meta.tienda.id) || invitacion) toast("Este dispositivo ya tiene otra tienda. Para unirte, primero borra sus datos en Más > Tienda y datos.");
   clearInvite();
@@ -99,7 +102,7 @@ function showSetup(){
       toast(meta.servidor && !dueno ? `${nombre} está lista en este dispositivo. Cuando haya conexión, crea tu usuario en Más > Cuentas y permisos` : `${nombre} está lista`);
     } finally { if (b.isConnected){ b.disabled = false; b.textContent = "Crear tienda"; } }
   });
-  $("#sdemo").onclick = () => run(async () => { meta.servidor = ""; await createStore("Almacén de ejemplo", "", "ejemplo"); ui.view = "inicio"; await openStore(); });
+  $("#sdemo").onclick = () => run(abrirDemo);
   $("#sjoin").onclick = () => run(async () => showJoin(await localServer(), ""));
   $("#slogin").onclick = () => run(async () => showJoin(await localServer(), "", true));
   $("#srestore").onchange = e => run(() => restoreBackup(e.target));
