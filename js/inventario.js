@@ -38,7 +38,7 @@ function viewContar(){
   if (!ui.sector){
     return `${header("Contar sector", "Carga del stock, un sector a la vez")}
     <div class="stack">
-      ${S.products.some(disp) ? `<p class="muted" style="margin:0">Elige el sector que vas a contar ahora. Lo ideal es contar al abrir o al cerrar, unos 20 a 30 minutos por sector.</p>` : ""}
+      ${S.products.some(disp) ? `<p class="muted" style="margin:0">Elige el sector que vas a contar ahora. Lo que cuentes queda al día y el resto puede esperar.</p>` : ""}
       ${sectores().filter(c => S.products.some(p => p.cat === c && disp(p))).map(c => { const ps = S.products.filter(p => p.cat===c && disp(p)); const done = ps.filter(p => p.countAt!=null);
         const last = done.length ? Math.max(...done.map(p=>p.countAt)) : null;
         const sold = ps.filter(p => p.countAt==null).reduce((a,p)=>a+ventasDe(p),0);
