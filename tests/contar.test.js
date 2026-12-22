@@ -1,5 +1,5 @@
 // Pantalla Contar, lista de sectores: dice qué hacer cuando no hay productos, y el aviso de ventas
-// cuenta ventas, no kilos (el pan por kilo mostraba "53.5 ventas").
+// cuenta ventas, no kilos (el pan por kilo mostraba "53.5 ventas"). No anuncia minutos.
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const h = require("./ayuda");
@@ -39,6 +39,8 @@ test("el aviso de un sector sin contar cuenta las ventas, no los kilos", async (
     await h.irA(page, "contar");
     const sub = await page.locator(`[data-sector="${cat}"] .sub`).innerText();
     assert.match(sub, /· 2 ventas registradas mientras tanto$/);
+    // Quien no tiene tiempo no debe leer aquí cuántos minutos le va a tomar
+    assert.doesNotMatch(await page.locator("#app").innerText(), /minutos/i);
     assert.deepEqual(page.errores, []);
   } finally { await browser.close(); await app.cerrar(); }
 });
